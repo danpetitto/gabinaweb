@@ -273,12 +273,19 @@ def kontakt():
     return send_from_directory(BASE_DIR, "kontakt.html")
 
 
+@app.route("/darkove-poukazy")
+def vouchers():
+    return send_from_directory(BASE_DIR, "darkove-poukazy.html")
+
+
 @app.route("/<page>.html")
 def static_page(page: str):
     if page in {"pro-klientky", "blog"}:
         return redirect(url_for("feed"), 301)
     if page == "kontakt":
         return redirect(url_for("kontakt"), 301)
+    if page == "darkove-poukazy":
+        return redirect(url_for("vouchers"), 301)
     name = f"{page}.html"
     if name in STATIC_PAGES:
         return send_from_directory(BASE_DIR, name)
