@@ -21,6 +21,7 @@ from pathlib import Path
 
 import bleach
 from dotenv import load_dotenv
+from jinja2 import ChoiceLoader, FileSystemLoader
 from flask import (
     Flask,
     abort,
@@ -85,7 +86,16 @@ def get_secret_key() -> str:
     return key
 
 
+# Předvánoční akce — dárkové poukazy. Po Vánocích přepnout na False:
+# skryje banner na úvodní stránce i odkaz „Dárkové poukazy" v navigaci
+# a patičce na všech stránkách. Stránka /darkove-poukazy zůstane dál
+# dostupná přes přímou URL.
+GIFT_PROMO_ENABLED = True
+
 app = Flask(__name__, static_folder="static", static_url_path="/static")
+# Statické stránky v kořeni repa se renderují přes Jinju (kvůli
+# gift_promo_enabled podmínkám); templates/ má přednost při kolizi jmen.
+app.jinja_loader = ChoiceLoader([app.jinja_loader, FileSystemLoader(str(BASE_DIR))])
 app.config.update(
     SECRET_KEY=get_secret_key(),
     MAX_CONTENT_LENGTH=MAX_UPLOAD,
@@ -217,7 +227,11 @@ def login_required(view):
 
 @app.context_processor
 def inject_globals():
-    return {"csrf_token": generate_csrf, "current_year": datetime.now().year}
+    return {
+        "csrf_token": generate_csrf,
+        "current_year": datetime.now().year,
+        "gift_promo_enabled": GIFT_PROMO_ENABLED,
+    }
 
 
 # --------------------------------------------------------------------------- #
@@ -265,17 +279,17 @@ migrate_normalize_articles()
 # --------------------------------------------------------------------------- #
 @app.route("/")
 def home():
-    return send_from_directory(BASE_DIR, "index.html")
+    return render_template("index.html")
 
 
 @app.route("/kontakt")
 def kontakt():
-    return send_from_directory(BASE_DIR, "kontakt.html")
+    return render_template("kontakt.html")
 
 
 @app.route("/darkove-poukazy")
 def vouchers():
-    return send_from_directory(BASE_DIR, "darkove-poukazy.html")
+    return render_template("darkove-poukazy.html")
 
 
 @app.route("/<page>.html")
@@ -288,7 +302,9 @@ def static_page(page: str):
         return redirect(url_for("vouchers"), 301)
     name = f"{page}.html"
     if name in STATIC_PAGES:
-        return send_from_directory(BASE_DIR, name)
+        # 404.html je i v templates/ — ten má v loaderu přednost, root
+        # verze se pro /404.html načte explicitně přes cestu bez kolize.
+        return render_template(name) if name != "404.html" else send_from_directory(BASE_DIR, name)
     abort(404)
 
 

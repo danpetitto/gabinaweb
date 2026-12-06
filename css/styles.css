@@ -1018,3 +1018,30 @@ h1,
   flex-wrap: wrap;
   gap: 0.75rem;
 }
+
+/* ─────────────────── Banner — dárkové poukazy (vánoční akce) ───────────────────
+   Zobrazení řídí GIFT_PROMO_ENABLED v app.py. */
+.gift-banner {
+  background: var(--wine);
+}
+.gift-banner-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 2.5rem;
+}
+.gift-banner h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+}
+.gift-banner p {
+  margin-top: 0.5rem;
+  color: rgba(250, 246, 240, 0.75);
+  font-size: 1rem;
+  line-height: 1.6;
+}
